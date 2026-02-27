@@ -104,13 +104,14 @@ impl SmallArraySet for [u8; 4] {
 
     #[inline(always)]
     fn find_in(self, rhs: &[u8]) -> Option<usize> {
-        // TODO.
-        for (idx, byte) in rhs.iter().enumerate() {
-            if self.contains(*byte) {
-                return Some(idx);
-            }
+        // Use two SIMD-accelerated memchr2 searches and return the earlier result.
+        let a = memchr::memchr2(self[0], self[1], rhs);
+        let b = memchr::memchr2(self[2], self[3], rhs);
+        match (a, b) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, None) => a,
+            (None, b) => b,
         }
-        None
     }
 }
 

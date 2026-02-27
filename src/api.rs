@@ -7,6 +7,7 @@ use crate::optimizer;
 use crate::parse;
 use crate::types::MAX_CAPTURE_GROUPS;
 use std::iter::FusedIterator;
+use std::sync::Arc;
 
 #[cfg(feature = "utf16")]
 use crate::{
@@ -147,7 +148,7 @@ pub struct Match {
     //   - Empty, if there were no named capture groups.
     //   - A list of names with length `captures.len()`, corresponding to the
     //     capture group names in order. Groups without names have an empty string.
-    pub(crate) group_names: Box<[Box<str>]>,
+    pub(crate) group_names: Arc<[Box<str>]>,
 }
 
 impl Match {

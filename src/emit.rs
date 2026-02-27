@@ -9,7 +9,9 @@ use crate::types::{BracketContents, CaptureGroupID, LoopID};
 use crate::unicode;
 use core::convert::TryInto;
 #[cfg(not(feature = "std"))]
-use {alloc::vec::Vec, hashbrown::HashMap};
+use {alloc::sync::Arc, alloc::vec::Vec, hashbrown::HashMap};
+#[cfg(feature = "std")]
+use std::sync::Arc;
 
 /// \return an anchor instruction for a given IR anchor.
 fn make_anchor(anchor_type: ir::AnchorType, multiline: bool) -> Insn {
@@ -362,7 +364,7 @@ pub fn emit(n: &ir::Regex) -> CompiledRegex {
             brackets: Vec::new(),
             loops: 0,
             groups: 0,
-            group_names: Box::new([]),
+            group_names: Arc::from([] as [Box<str>; 0]),
             flags: n.flags,
             start_pred: startpredicate::predicate_for_re(n),
         },
@@ -375,7 +377,7 @@ pub fn emit(n: &ir::Regex) -> CompiledRegex {
         "Group names should not be set"
     );
     if emitter.group_names.iter().any(|s| !s.is_empty()) {
-        result.group_names = emitter.group_names.into_boxed_slice();
+        result.group_names = Arc::from(emitter.group_names);
     }
     debug_assert!(
         result.group_names.is_empty() || result.group_names.len() == result.groups as usize

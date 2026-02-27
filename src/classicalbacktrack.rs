@@ -1020,8 +1020,7 @@ impl<Input: InputIndexer> BacktrackExecutor<'_, Input> {
         // We want to simultaneously map our groups to offsets, and clear the groups.
         // A for loop is the easiest way to do this while satisfying the borrow checker.
         // TODO: avoid allocating so much.
-        let mut captures = Vec::new();
-        captures.reserve_exact(self.matcher.s.groups.len());
+        let mut captures = Vec::with_capacity(self.matcher.s.groups.len());
         for gd in self.matcher.s.groups.iter_mut() {
             captures.push(match gd.as_range() {
                 Some(r) => Some(Range {
